@@ -3,138 +3,355 @@
 @{
     ViewBag.Title = "Admin Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    var feedbacks = ViewBag.Feedbacks as IEnumerable<GroomMate.Models.Feedback>;
+    int totalAppts = Model?.Count() ?? 0;
+    int pendingAssignment = Model?.Count(a => a.Status == "Pending" && !a.StaffId.HasValue) ?? 0;
+    int pendingConfirmation = Model?.Count(a => a.Status == "Pending" && a.StaffId.HasValue) ?? 0;
+    int confirmedCount = Model?.Count(a => a.Status == "Confirmed") ?? 0;
+    int completedCount = Model?.Count(a => a.Status == "Completed") ?? 0;
+    int feedbackCount = feedbacks?.Count() ?? 0;
 }
 
-<h2>Admin Dashboard</h2>
-<p>Manage all upcoming and past appointments.</p>
-
-<table class="table table-hover table-striped">
-    <thead>
-        <tr>
-            <th>Customer</th>
-            <th>Service</th>
-            <th>Date & Time</th>
-            <th>Assigned Staff</th>
-            <th>Service Completion</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var appt in Model)
-        {
-            <tr>
-                <td>@appt.User.FullName</td>
-                <td>@appt.Service.ServiceName</td>
-                <td>@appt.AppointmentDate.ToString("g")</td>
-                <td>
-                    @* Logic to display staff dropdown or name *@
-                    @if (appt.Status == "Pending")
-                    {
-                        using (Html.BeginForm("AssignStaff", "Admin", FormMethod.Post))
-                        {
-                            @Html.AntiForgeryToken()
-                            @Html.Hidden("appointmentId", appt.AppointmentID)
-
-                            @* Minimal fix: required + guarded onchange so we never submit empty staffId *@
-                            @Html.DropDownList(
-                                "staffId",
-                                new SelectList((IEnumerable<SelectListItem>)ViewBag.StaffList, "Value", "Text", appt.StaffId),
-                                "-- Select Staff --",
-                                new
-                                {
-                                    @class = "form-select form-select-sm",
-                                    required = "required",
-                                    onchange = "if(this.value && this.value.length>0){ this.form.submit(); }"
-                                }
-                            )
-                        }
-                    }
-                    else
-                    {
-                        @(appt.Staff?.FullName ?? "Not Assigned")
-                    }
-                </td>
-                <td>
-                    @if (appt.Status == "Completed")
-                    {
-                        <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i> Completed by Staff</span>
-                    }
-                    else if (appt.Status == "Confirmed")
-                    {
-                        <span class="badge bg-primary"><i class="bi bi-clock-history me-1"></i> Service In Progress</span>
-                    }
-                    else if (appt.Status == "Cancelled")
-                    {
-                        <span class="badge bg-secondary"><i class="bi bi-x-circle me-1"></i> Cancelled</span>
-                    }
-                    else
-                    {
-                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i> Awaiting Staff</span>
-                    }
-                </td>
-                <td><span class="badge bg-info text-dark">@appt.Status</span></td>
-                <td>
-                    @if (appt.Status == "Pending" && appt.StaffId.HasValue)
-                    {
-                        using (Html.BeginForm("ConfirmAppointment", "Admin", new { id = appt.AppointmentID }, FormMethod.Post, new { @style = "display:inline;" }))
-                        {
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-success btn-sm">Confirm</button>
-                        }
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-<h3 class="mt-5 mb-3">Customer Feedbacks</h3>
-@if (ViewBag.Feedbacks == null || !((IEnumerable<GroomMate.Models.Feedback>)ViewBag.Feedbacks).Any())
-{
-    <div class="alert alert-info">
-        No customer feedback has been submitted yet.
+<div class="container py-4 py-lg-5">
+    <!-- Admin Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(220, 38, 38, 0.3);">
+                <i class="bi bi-shield-lock-fill text-danger"></i>
+                <span class="text-danger fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Admin Console</span>
+            </div>
+            <h2 class="playfair-font mb-1">Salon Operations & Appointments</h2>
+            <p class="text-muted mb-0">Oversee customer appointments, assign stylists, confirm bookings, and analyze client reviews.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="@Url.Action("Index", "Service")" class="btn btn-primary btn-sm">
+                <i class="bi bi-scissors me-1"></i> View Services
+            </a>
+        </div>
     </div>
-}
-else
-{
-    <table class="table table-hover table-striped">
-        <thead>
-            <tr>
-                <th>Customer ID</th>
-                <th>Customer Name</th>
-                <th>Service</th>
-                <th>Appointment Date</th>
-                <th>Rating</th>
-                <th>Comments</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var fb in (IEnumerable<GroomMate.Models.Feedback>)ViewBag.Feedbacks)
-            {
-                <tr>
-                    <td>@fb.Appointment.UserID</td>
-                    <td>@fb.Appointment.User.FullName</td>
-                    <td>@fb.Appointment.Service.ServiceName</td>
-                    <td>@fb.Appointment.AppointmentDate.ToString("g")</td>
-                    <td>
-                        <span class="text-warning">
-                            @for (int i = 1; i <= 5; i++)
+
+    <!-- Metrics Stats Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+                <div>
+                    <div class="stat-number">@totalAppts</div>
+                    <div class="stat-title">Total Bookings</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">@pendingAssignment</div>
+                    <div class="stat-title">Awaiting Staff</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon-box bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <div class="stat-number">@confirmedCount</div>
+                    <div class="stat-title">In Progress</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <div>
+                    <div class="stat-number">@feedbackCount</div>
+                    <div class="stat-title">Client Reviews</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Tabs / Sections -->
+    <div class="card border-0 shadow-sm p-4 mb-5" style="border-radius: 20px; background: #ffffff;">
+        <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-light-subtle">
+            <h4 class="playfair-font mb-0">
+                <i class="bi bi-calendar-check me-2 text-warning"></i> Appointment Management
+            </h4>
+            <span class="badge bg-light text-dark border">
+                @totalAppts Record@(totalAppts != 1 ? "s" : "")
+            </span>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <!-- Desktop Table View -->
+            <div class="d-none d-lg-block">
+                <div class="table-responsive-container">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Customer</th>
+                                <th>Service & Price</th>
+                                <th>Date & Time</th>
+                                <th style="min-width: 190px;">Assigned Stylist</th>
+                                <th>Service Stage</th>
+                                <th>Status</th>
+                                <th class="text-end pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var appt in Model)
                             {
-                                if (i <= fb.Rating)
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-dark">@appt.User.FullName</div>
+                                        <small class="text-muted">User ID: @appt.UserID</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">@appt.Service.ServiceName</div>
+                                        <small class="text-muted fw-bold">&#8377; @appt.Service.Price.ToString("N0")</small>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-calendar3 text-warning me-2"></i>
+                                            <span>@appt.AppointmentDate.ToString("g")</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (appt.Status == "Pending")
+                                        {
+                                            using (Html.BeginForm("AssignStaff", "Admin", FormMethod.Post, new { @class = "m-0" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("appointmentId", appt.AppointmentID)
+
+                                                @Html.DropDownList(
+                                                    "staffId",
+                                                    new SelectList((IEnumerable<SelectListItem>)ViewBag.StaffList, "Value", "Text", appt.StaffId),
+                                                    "-- Assign Stylist --",
+                                                    new
+                                                    {
+                                                        @class = "form-select form-select-sm",
+                                                        required = "required",
+                                                        onchange = "if(this.value && this.value.length>0){ this.form.submit(); }"
+                                                    }
+                                                )
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-person-check-fill text-success me-2"></i>
+                                                <span class="fw-medium text-dark">@(appt.Staff?.FullName ?? "Not Assigned")</span>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (appt.Status == "Completed")
+                                        {
+                                            <span class="badge badge-completed"><i class="bi bi-check-circle-fill"></i> Completed by Staff</span>
+                                        }
+                                        else if (appt.Status == "Confirmed")
+                                        {
+                                            <span class="badge badge-confirmed"><i class="bi bi-clock-history"></i> In Progress</span>
+                                        }
+                                        else if (appt.Status == "Cancelled")
+                                        {
+                                            <span class="badge badge-cancelled"><i class="bi bi-x-circle"></i> Cancelled</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-pending"><i class="bi bi-hourglass-split"></i> Awaiting Staff</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge @(appt.Status == "Confirmed" ? "bg-success" : appt.Status == "Completed" ? "bg-primary" : appt.Status == "Cancelled" ? "bg-danger" : "bg-warning text-dark")">
+                                            @appt.Status
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        @if (appt.Status == "Pending" && appt.StaffId.HasValue)
+                                        {
+                                            using (Html.BeginForm("ConfirmAppointment", "Admin", new { id = appt.AppointmentID }, FormMethod.Post, new { @style = "display:inline;" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-success btn-sm px-3 shadow-sm">
+                                                    <i class="bi bi-check-lg me-1"></i> Confirm
+                                                </button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted" style="font-size: 0.85rem;">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Mobile & Tablet Card View -->
+            <div class="d-lg-none">
+                @foreach (var appt in Model)
+                {
+                    <div class="appointment-mobile-card">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div>
+                                <span class="fw-bold text-dark fs-6">@appt.User.FullName</span>
+                                <small class="text-muted d-block">ID: #@appt.AppointmentID</small>
+                            </div>
+                            <span class="badge @(appt.Status == "Confirmed" ? "bg-success" : appt.Status == "Completed" ? "bg-primary" : appt.Status == "Cancelled" ? "bg-danger" : "bg-warning text-dark")">
+                                @appt.Status
+                            </span>
+                        </div>
+
+                        <div class="p-2 rounded bg-light mb-2" style="font-size: 0.85rem;">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Service:</span>
+                                <strong>@appt.Service.ServiceName (&#8377; @appt.Service.Price.ToString("N0"))</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Date & Time:</span>
+                                <span>@appt.AppointmentDate.ToString("g")</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label mb-1" style="font-size: 0.75rem;">Assigned Stylist</label>
+                            @if (appt.Status == "Pending")
+                            {
+                                using (Html.BeginForm("AssignStaff", "Admin", FormMethod.Post))
                                 {
-                                    <i class="bi bi-star-fill"></i>
-                                }
-                                else
-                                {
-                                    <i class="bi bi-star"></i>
+                                    @Html.AntiForgeryToken()
+                                    @Html.Hidden("appointmentId", appt.AppointmentID)
+
+                                    @Html.DropDownList(
+                                        "staffId",
+                                        new SelectList((IEnumerable<SelectListItem>)ViewBag.StaffList, "Value", "Text", appt.StaffId),
+                                        "-- Assign Stylist --",
+                                        new
+                                        {
+                                            @class = "form-select form-select-sm",
+                                            required = "required",
+                                            onchange = "if(this.value && this.value.length>0){ this.form.submit(); }"
+                                        }
+                                    )
                                 }
                             }
-                        </span>
-                    </td>
-                    <td>@fb.Comments</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+                            else
+                            {
+                                <div class="p-2 rounded bg-light fw-medium text-dark" style="font-size: 0.85rem;">
+                                    <i class="bi bi-person-check-fill text-success me-1"></i> @(appt.Staff?.FullName ?? "Not Assigned")
+                                </div>
+                            }
+                        </div>
+
+                        @if (appt.Status == "Pending" && appt.StaffId.HasValue)
+                        {
+                            <div class="border-top pt-2 mt-2">
+                                @using (Html.BeginForm("ConfirmAppointment", "Admin", new { id = appt.AppointmentID }, FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-success btn-sm w-100 py-2">
+                                        <i class="bi bi-check-lg me-1"></i> Confirm Appointment
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="bi bi-calendar-x"></i></div>
+                <h3 class="playfair-font mb-2">No Appointments Yet</h3>
+                <p class="text-muted mb-0">There are no appointments registered in the system.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Customer Feedback Management Section -->
+    <div class="card border-0 shadow-sm p-4" style="border-radius: 20px; background: #ffffff;">
+        <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-light-subtle">
+            <h4 class="playfair-font mb-0">
+                <i class="bi bi-chat-square-quote me-2 text-warning"></i> Customer Feedback & Reviews
+            </h4>
+            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                @feedbackCount Review@(feedbackCount != 1 ? "s" : "")
+            </span>
+        </div>
+
+        @if (feedbacks == null || !feedbacks.Any())
+        {
+            <div class="p-4 rounded-3 text-center bg-light text-muted">
+                <i class="bi bi-chat-dots fs-3 d-block mb-2 text-warning"></i>
+                <p class="mb-0">No customer feedback has been submitted yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive-container">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Customer</th>
+                            <th>Service</th>
+                            <th>Appointment Date</th>
+                            <th>Rating</th>
+                            <th class="pe-4">Customer Comments</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fb in feedbacks)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">@fb.Appointment.User.FullName</div>
+                                    <small class="text-muted">User #@fb.Appointment.UserID</small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark">@fb.Appointment.Service.ServiceName</div>
+                                </td>
+                                <td>
+                                    <small class="text-muted">@fb.Appointment.AppointmentDate.ToString("g")</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex text-warning">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= fb.Rating)
+                                            {
+                                                <i class="bi bi-star-fill me-1" style="font-size: 0.85rem;"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-star text-muted me-1" style="font-size: 0.85rem;"></i>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                                <td class="pe-4">
+                                    <span class="text-dark" style="font-size: 0.9rem;">
+                                        @(string.IsNullOrWhiteSpace(fb.Comments) ? "-" : "\"" + fb.Comments + "\"")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

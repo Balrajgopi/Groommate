@@ -2,75 +2,138 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - GroomMate</title>
-    @Styles.Render("~/Content/css")
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>@ViewBag.Title - GroomMate | Premium Men's Grooming Platform</title>
+    
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS & Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <link href="~/Content/Site-Custom.css" rel="stylesheet" type="text/css" />
+    
+    <!-- GroomMate Luxury Custom Design System -->
+    <link href="~/Content/Site-Custom.css?v=2.1" rel="stylesheet" type="text/css" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-md navbar-dark fixed-top navbar-groommate">
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-groommate">
         <div class="container">
-            <a href="@Url.Action("Index", "Home")" class="navbar-brand d-flex align-items-center">
-                <i class="bi bi-scissors me-2 text-warning fs-4"></i>
+            <a href="@Url.Action("Index", "Home")" class="navbar-brand">
+                <div class="brand-icon-box">
+                    <i class="bi bi-scissors"></i>
+                </div>
                 <span class="brand-text">GroomMate</span>
             </a>
+            
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
+            
             <div class="collapse navbar-collapse" id="navbarCollapse">
-                <ul class="navbar-nav me-auto mb-2 mb-md-0">
-                    <li class="nav-item">@Html.ActionLink("About", "About", "Home", null, new { @class = "nav-link" })</li>
-                    <li class="nav-item">@Html.ActionLink("Contact", "Contact", "Home", null, new { @class = "nav-link" })</li>
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item">
+                        <a href="@Url.Action("Index", "Home")" class="nav-link @(ViewBag.Title == "Home" ? "active" : "")">
+                            <i class="bi bi-house-door"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="@Url.Action("Index", "Service")" class="nav-link @(ViewBag.Title == "Our Services" ? "active" : "")">
+                            <i class="bi bi-scissors"></i> Services
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="@Url.Action("About", "Home")" class="nav-link @(ViewBag.Title != null && ViewBag.Title.ToString().Contains("About") ? "active" : "")">
+                            <i class="bi bi-info-circle"></i> About
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="@Url.Action("Contact", "Home")" class="nav-link @(ViewBag.Title != null && ViewBag.Title.ToString().Contains("Contact") ? "active" : "")">
+                            <i class="bi bi-geo-alt"></i> Contact
+                        </a>
+                    </li>
                 </ul>
 
-                <ul class="navbar-nav align-items-center">
+                <ul class="navbar-nav align-items-lg-center gap-2">
                     @{
                         bool isLoggedIn = User.Identity.IsAuthenticated || Session["Username"] != null;
                         string pageTitle = ViewBag.Title as string ?? "";
                         bool isAuthPage = pageTitle.Contains("Log in") || pageTitle.Contains("Register") || pageTitle.Contains("Welcome Back") || pageTitle.Contains("Create Account");
                         
-                        // Show "Book Now" in navbar ONLY for anonymous visitors who are NOT on Login or Register pages
+                        // Show "Book Now" CTA in navbar for anonymous visitors who are NOT on auth pages
                         bool showNavbarBookNow = !isLoggedIn && !isAuthPage;
+                        
+                        string userRole = (Session["Role"] as string) ?? (User.IsInRole("Admin") ? "Admin" : User.IsInRole("Staff") ? "Staff" : "Customer");
+                        string displayName = (Session["Username"] as string) ?? User.Identity.Name;
                     }
 
                     @if (showNavbarBookNow)
                     {
-                        <li class="nav-item me-2">
-                            @Html.ActionLink("Book Now", "Index", "Service", null, new { @class = "btn btn-book-now" })
+                        <li class="nav-item me-lg-2">
+                            <a href="@Url.Action("Index", "Service")" class="btn btn-book-now btn-sm px-3">
+                                <i class="bi bi-calendar2-check"></i> Book Now
+                            </a>
                         </li>
                     }
 
                     @if (isLoggedIn)
                     {
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-person-circle me-1"></i> Hello @(Session["Username"] ?? User.Identity.Name)!
+                            <a class="nav-link dropdown-toggle user-pill" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle text-warning fs-5"></i>
+                                <span>@displayName</span>
+                                <span class="badge @(userRole == "Admin" ? "bg-danger" : userRole == "Staff" ? "bg-primary" : "bg-warning text-dark") ms-1" style="font-size: 0.65rem;">
+                                    @userRole
+                                </span>
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                @if (User.IsInRole("Admin") || (Session["Role"] as string) == "Admin")
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="navbarDropdown">
+                                <li class="px-3 py-2 border-bottom border-secondary border-opacity-25 mb-1">
+                                    <small class="text-muted text-uppercase d-block" style="font-size: 0.7rem; letter-spacing: 0.5px;">Signed In As</small>
+                                    <strong class="text-white d-block text-truncate">@displayName</strong>
+                                </li>
+                                @if (userRole == "Admin")
                                 {
-                                    <li>@Html.ActionLink("Admin Dashboard", "AdminDashboard", "Dashboard", null, new { @class = "dropdown-item" })</li>
+                                    <li>
+                                        <a href="@Url.Action("AdminDashboard", "Dashboard")" class="dropdown-item">
+                                            <i class="bi bi-speedometer2 text-warning"></i> Admin Dashboard
+                                        </a>
+                                    </li>
                                 }
-                                else if (User.IsInRole("Staff") || (Session["Role"] as string) == "Staff")
+                                else if (userRole == "Staff")
                                 {
-                                    <li>@Html.ActionLink("Staff Dashboard", "StaffDashboard", "Dashboard", null, new { @class = "dropdown-item" })</li>
+                                    <li>
+                                        <a href="@Url.Action("StaffDashboard", "Dashboard")" class="dropdown-item">
+                                            <i class="bi bi-clipboard2-pulse text-primary"></i> Staff Dashboard
+                                        </a>
+                                    </li>
                                 }
                                 else
                                 {
-                                    <li>@Html.ActionLink("My Dashboard", "CustomerDashboard", "Dashboard", null, new { @class = "dropdown-item" })</li>
+                                    <li>
+                                        <a href="@Url.Action("CustomerDashboard", "Dashboard")" class="dropdown-item">
+                                            <i class="bi bi-calendar-event text-warning"></i> My Appointments
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="@Url.Action("Index", "Service")" class="dropdown-item">
+                                            <i class="bi bi-scissors text-info"></i> Book Appointment
+                                        </a>
+                                    </li>
                                 }
-                                <li>@Html.ActionLink("Switch Account", "SwitchAccount", "Account", null, new { @class = "dropdown-item" })</li>
+                                <li>
+                                    <a href="@Url.Action("SwitchAccount", "Account")" class="dropdown-item">
+                                        <i class="bi bi-arrow-left-right text-info"></i> Switch Account
+                                    </a>
+                                </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm", @class = "m-0" }))
+                                    @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm", @class = "m-0 p-0" }))
                                     {
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" class="dropdown-item btn btn-link text-decoration-none">
-                                            <i class="bi bi-box-arrow-right me-2 text-danger"></i>Logout
+                                        <button type="submit" class="dropdown-item text-danger w-100 text-start border-0 bg-transparent">
+                                            <i class="bi bi-box-arrow-right"></i> Logout
                                         </button>
                                     }
                                 </li>
@@ -79,38 +142,126 @@
                     }
                     else
                     {
-                        <li class="nav-item">@Html.ActionLink("Register", "Register", "Account", null, new { @class = "nav-link" })</li>
-                        <li class="nav-item">@Html.ActionLink("Log in", "Login", "Account", null, new { @class = "nav-link" })</li>
+                        <li class="nav-item">
+                            <a href="@Url.Action("Login", "Account")" class="nav-link">
+                                <i class="bi bi-box-arrow-in-right"></i> Log in
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="@Url.Action("Register", "Account")" class="btn btn-outline-gold btn-sm px-3">
+                                <i class="bi bi-person-plus"></i> Register
+                            </a>
+                        </li>
                     }
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container body-content">
-        <main role="main" class="pb-3">
+    <!-- Main Body Container -->
+    <div class="body-content">
+        <main role="main" class="fade-in-up">
             @RenderBody()
         </main>
-        
-        <footer class="footer-groommate mt-auto">
-            <div class="footer-content text-center py-4 mt-5 border-top">
-                <div class="d-flex justify-content-center align-items-center mb-2">
-                    <i class="bi bi-scissors me-2 text-warning"></i>
-                    <span class="playfair-font fw-bold text-white fs-5">GroomMate</span>
-                </div>
-                <p class="mb-1 text-muted">&copy; @DateTime.Now.Year - Premium Men's Grooming Platform</p>
-                <!-- <div class="social-links d-flex justify-content-center gap-3 mt-2">
-                    <span class="text-muted"><i class="bi bi-instagram"></i></span>
-                    <span class="text-muted"><i class="bi bi-facebook"></i></span>
-                    <span class="text-muted"><i class="bi bi-twitter"></i></span>
-                </div> -->
-            </div>
-        </footer>
     </div>
 
+    <!-- Luxury Barbershop Footer -->
+    <footer class="footer-groommate">
+        <div class="footer-top">
+            <div class="container">
+                <div class="row g-4">
+                    <!-- Brand Column -->
+                    <div class="col-lg-4 col-md-6">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="brand-icon-box" style="width: 36px; height: 36px; font-size: 1.15rem;">
+                                <i class="bi bi-scissors"></i>
+                            </div>
+                            <span class="footer-brand-title">GroomMate</span>
+                        </div>
+                        <p class="text-muted mb-3" style="line-height: 1.75; font-size: 0.95rem;">
+                            Digitizing luxury men's salon grooming. Seamless appointments, master barbers, and bespoke styling designed for the modern gentleman.
+                        </p>
+                        <div class="d-flex align-items-center gap-2 text-warning fw-semibold" style="font-size: 0.92rem;">
+                            <i class="bi bi-shield-check fs-5"></i>
+                            <span>Instant Booking &bull; Verified Stylists &bull; Zero Wait</span>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div class="col-12 col-sm-6 col-lg-2">
+                        <h6 class="footer-heading">Quick Links</h6>
+                        <ul class="footer-links">
+                            <li><a href="@Url.Action("Index", "Home")"><i class="bi bi-chevron-right text-warning" style="font-size: 0.8rem;"></i> Home</a></li>
+                            <li><a href="@Url.Action("Index", "Service")"><i class="bi bi-chevron-right text-warning" style="font-size: 0.8rem;"></i> Services Catalog</a></li>
+                            <li><a href="@Url.Action("About", "Home")"><i class="bi bi-chevron-right text-warning" style="font-size: 0.8rem;"></i> About Platform</a></li>
+                            <li><a href="@Url.Action("Contact", "Home")"><i class="bi bi-chevron-right text-warning" style="font-size: 0.8rem;"></i> Contact & Map</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Working Hours -->
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <h6 class="footer-heading">Salon Hours</h6>
+                        <ul class="footer-links text-muted" style="font-size: 0.95rem;">
+                            <li class="d-flex justify-content-between text-light">
+                                <span>Mon, Wed - Sun:</span>
+                                <strong class="text-warning">9 AM &ndash; 10 PM</strong>
+                            </li>
+                            <li class="d-flex justify-content-between text-danger">
+                                <span>Tuesday:</span>
+                                <strong class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">CLOSED</strong>
+                            </li>
+                            <li class="d-flex justify-content-between text-light">
+                                <span>Payment:</span>
+                                <span class="text-warning">Cash at Salon</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Location & Contact -->
+                    <div class="col-lg-3 col-md-6">
+                        <h6 class="footer-heading">Salon Location</h6>
+                        <p class="text-muted mb-2" style="font-size: 0.95rem; line-height: 1.7;">
+                            <i class="bi bi-geo-alt-fill text-warning me-1"></i>
+                            Veer Savarkar Chowk, Opp. Kohinoor Plaza, Ulhasnagar East, Mumbai 421004
+                        </p>
+                        <p class="text-muted mb-3" style="font-size: 0.98rem;">
+                            <i class="bi bi-telephone-fill text-warning me-1"></i>
+                            <a href="tel:8087809053" class="text-decoration-none text-light fw-bold">+91 8087809053</a>
+                        </p>
+                        <div class="d-flex gap-2">
+                            <a href="https://wa.me/918087809053" target="_blank" class="btn btn-outline-success btn-sm px-3 rounded-pill" style="font-size: 0.86rem;">
+                                <i class="bi bi-whatsapp"></i> WhatsApp
+                            </a>
+                            <a href="https://maps.google.com/?q=Veer+Savarkar+Chowk+Ulhasnagar+East" target="_blank" class="btn btn-outline-warning btn-sm px-3 rounded-pill" style="font-size: 0.86rem;">
+                                <i class="bi bi-map"></i> Directions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                <div>
+                    &copy; @DateTime.Now.Year <span class="text-warning fw-bold">GroomMate</span>. All rights reserved. Crafted by <a href="@Url.Action("About", "Home")" class="text-warning text-decoration-none fw-semibold">Balraj Gopi</a>.
+                </div>
+                <div class="d-flex gap-3">
+                    <a href="https://github.com/Balrajgopi/GroomMate" target="_blank" class="text-muted text-decoration-none hover-gold" title="GitHub Repository">
+                        <i class="bi bi-github fs-5"></i>
+                    </a>
+                    <a href="https://www.linkedin.com/in/balraj-gopi" target="_blank" class="text-muted text-decoration-none hover-gold" title="LinkedIn Profile">
+                        <i class="bi bi-linkedin fs-5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.0.min.js" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-
+    
     @RenderSection("scripts", required: false)
 </body>
 </html>

@@ -3,110 +3,257 @@
 @{
     ViewBag.Title = "My Appointments";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    int totalCount = Model?.Count() ?? 0;
+    int pendingCount = Model?.Count(a => a.Status == "Pending") ?? 0;
+    int confirmedCount = Model?.Count(a => a.Status == "Confirmed") ?? 0;
+    int completedCount = Model?.Count(a => a.Status == "Completed") ?? 0;
+    int cancelledCount = Model?.Count(a => a.Status == "Cancelled") ?? 0;
 }
 
-<div class="container py-4">
-    <div class="d-flex flex-md-row flex-column justify-content-between align-items-md-center gap-3 mb-4">
+<div class="container py-4 py-lg-5">
+    <!-- Dashboard Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h2 class="playfair-font mb-1">My Dashboard</h2>
-            <p class="text-muted mb-0">Track your current status, booking history, and manage appointments in one place.</p>
-        </div>
-        @if (Model.Any())
-        {
-            <div>
-                @Html.ActionLink("Book New Appointment", "Index", "Service", null, new { @class = "btn btn-book-now px-4" })
+            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3);">
+                <i class="bi bi-person-check text-warning"></i>
+                <span class="text-warning fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Customer Portal</span>
             </div>
-        }
+            <h2 class="playfair-font mb-1">My Dashboard & Appointments</h2>
+            <p class="text-muted mb-0">Track your upcoming grooming appointments, staff assignments, and booking history.</p>
+        </div>
+        <div>
+            <a href="@Url.Action("Index", "Service")" class="btn btn-book-now px-4">
+                <i class="bi bi-plus-circle me-1"></i> Book New Service
+            </a>
+        </div>
     </div>
 
-    @if (!Model.Any())
+    @if (Model != null && Model.Any())
     {
-        <div class="empty-state mt-4">
-            <i class="bi bi-calendar-x empty-state-icon"></i>
-            <h3 class="playfair-font mb-2">No Grooming Sessions Found</h3>
-            <p class="text-muted mb-4 col-md-6 mx-auto">You don't have any appointments booked yet. Choose one of our premium services and lock in your session today.</p>
-            @Html.ActionLink("Book Appointment Now", "Index", "Service", null, new { @class = "btn btn-book-now px-4" })
+        <!-- Metrics Overview Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-calendar2-check"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@totalCount</div>
+                        <div class="stat-title">Total Bookings</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@(pendingCount + confirmedCount)</div>
+                        <div class="stat-title">Active / Upcoming</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@completedCount</div>
+                        <div class="stat-title">Completed</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon-box bg-danger bg-opacity-10 text-danger">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number">@cancelledCount</div>
+                        <div class="stat-title">Cancelled</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Table View (Visible on md and up) -->
+        <div class="d-none d-md-block">
+            <div class="table-responsive-container">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Service</th>
+                            <th>Date & Time</th>
+                            <th>Assigned Staff</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var appt in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">@appt.Service.ServiceName</div>
+                                    <div class="text-muted fw-semibold" style="font-size: 0.82rem; color: var(--gm-gold-600) !important;">
+                                        &#8377; @appt.Service.Price.ToString("N0")
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-calendar3 me-2 text-warning"></i>
+                                        <span class="fw-medium">@appt.AppointmentDate.ToString("g")</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-person me-2 text-muted"></i>
+                                        <span class="@(appt.Staff != null ? "text-dark fw-medium" : "text-muted fst-italic")">
+                                            @(appt.Staff?.FullName ?? "Pending Assignment")
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (appt.Status == "Completed")
+                                    {
+                                        <span class="badge badge-completed"><i class="bi bi-patch-check-fill"></i> Completed</span>
+                                    }
+                                    else if (appt.Status == "Confirmed")
+                                    {
+                                        <span class="badge badge-confirmed"><i class="bi bi-check-circle-fill"></i> Confirmed</span>
+                                    }
+                                    else if (appt.Status == "Cancelled")
+                                    {
+                                        <span class="badge badge-cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-pending"><i class="bi bi-hourglass-split"></i> @appt.Status</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    @if (appt.Status == "Completed" && appt.Feedback == null)
+                                    {
+                                        <a href="@Url.Action("Submit", "Feedback", new { appointmentId = appt.AppointmentID })" class="btn btn-outline-warning btn-sm">
+                                            <i class="bi bi-star me-1"></i> Leave Feedback
+                                        </a>
+                                    }
+                                    else if (appt.Feedback != null)
+                                    {
+                                        <span class="badge bg-light text-muted border" style="font-size: 0.8rem;">
+                                            <i class="bi bi-star-fill text-warning me-1"></i> Feedback Given
+                                        </span>
+                                    }
+                                    else if (appt.Status == "Pending" || appt.Status == "Confirmed")
+                                    {
+                                        using (Html.BeginForm("Cancel", "Appointment", new { id = appt.AppointmentID }, FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Are you sure you want to cancel this appointment?');">
+                                                <i class="bi bi-x-circle me-1"></i> Cancel
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted" style="font-size: 0.85rem;">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Mobile Card View (Visible on xs and sm) -->
+        <div class="d-md-none">
+            @foreach (var appt in Model)
+            {
+                <div class="appointment-mobile-card">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="fw-bold fs-6 text-dark">@appt.Service.ServiceName</span>
+                        <span class="price-tag" style="font-size: 1.15rem;">&#8377; @appt.Service.Price.ToString("N0")</span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-3 text-muted" style="font-size: 0.85rem;">
+                        <div>
+                            <i class="bi bi-calendar3 text-warning me-1"></i>
+                            <span>@appt.AppointmentDate.ToString("g")</span>
+                        </div>
+                        <div>
+                            @if (appt.Status == "Completed")
+                            {
+                                <span class="badge badge-completed"><i class="bi bi-patch-check-fill"></i> Completed</span>
+                            }
+                            else if (appt.Status == "Confirmed")
+                            {
+                                <span class="badge badge-confirmed"><i class="bi bi-check-circle-fill"></i> Confirmed</span>
+                            }
+                            else if (appt.Status == "Cancelled")
+                            {
+                                <span class="badge badge-cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-pending"><i class="bi bi-hourglass-split"></i> @appt.Status</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="p-2 rounded bg-light mb-3 d-flex align-items-center" style="font-size: 0.85rem;">
+                        <i class="bi bi-person me-2 text-muted"></i>
+                        <span class="text-muted me-1">Stylist:</span>
+                        <strong class="@(appt.Staff != null ? "text-dark" : "text-muted fst-italic")">
+                            @(appt.Staff?.FullName ?? "Pending Assignment")
+                        </strong>
+                    </div>
+
+                    <div class="border-top pt-2 text-end">
+                        @if (appt.Status == "Completed" && appt.Feedback == null)
+                        {
+                            <a href="@Url.Action("Submit", "Feedback", new { appointmentId = appt.AppointmentID })" class="btn btn-outline-warning btn-sm w-100 py-2">
+                                <i class="bi bi-star me-1"></i> Leave Feedback
+                            </a>
+                        }
+                        else if (appt.Feedback != null)
+                        {
+                            <span class="text-muted d-block text-center" style="font-size: 0.85rem;">
+                                <i class="bi bi-star-fill text-warning me-1"></i> Feedback Already Submitted
+                            </span>
+                        }
+                        else if (appt.Status == "Pending" || appt.Status == "Confirmed")
+                        {
+                            using (Html.BeginForm("Cancel", "Appointment", new { id = appt.AppointmentID }, FormMethod.Post, new { @class = "d-block" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-2" onclick="return confirm('Are you sure you want to cancel this appointment?');">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel Appointment
+                                </button>
+                            }
+                        }
+                    </div>
+                </div>
+            }
         </div>
     }
     else
     {
-        <div class="table-responsive table-responsive-container">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th class="ps-4">Service</th>
-                        <th>Date & Time</th>
-                        <th>Assigned Staff</th>
-                        <th>Status</th>
-                        <th class="text-end pe-4">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var appt in Model)
-                    {
-                        <tr>
-                            <td class="ps-4">
-                                <div class="fw-bold text-dark">@appt.Service.ServiceName</div>
-                                <div class="text-muted" style="font-size: 0.8rem;">&#8377; @appt.Service.Price.ToString("N0")</div>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-calendar3 me-2 text-warning"></i>
-                                    <span>@appt.AppointmentDate.ToString("g")</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-person me-2 text-muted"></i>
-                                    <span>@(appt.Staff?.FullName ?? "Pending Assignment")</span>
-                                </div>
-                            </td>
-                            <td>
-                                @if (appt.Status == "Completed")
-                                {
-                                    <span class="badge badge-completed"><i class="bi bi-patch-check-fill me-1"></i> Completed</span>
-                                }
-                                else if (appt.Status == "Confirmed")
-                                {
-                                    <span class="badge badge-confirmed"><i class="bi bi-check-circle-fill me-1"></i> Confirmed</span>
-                                }
-                                else if (appt.Status == "Cancelled")
-                                {
-                                    <span class="badge badge-cancelled"><i class="bi bi-x-circle-fill me-1"></i> Cancelled</span>
-                                }
-                                else
-                                {
-                                    <span class="badge badge-pending"><i class="bi bi-hourglass-split me-1"></i> @appt.Status</span>
-                                }
-                            </td>
-                            <td class="text-end pe-4">
-                                @if (appt.Status == "Completed" && appt.Feedback == null)
-                                {
-                                    @Html.ActionLink("Leave Feedback", "Submit", "Feedback", new { appointmentId = appt.AppointmentID }, new { @class = "btn btn-outline-primary btn-sm" })
-                                }
-                                else if (appt.Feedback != null)
-                                {
-                                    <span class="text-muted fst-italic" style="font-size: 0.85rem;"><i class="bi bi-star-fill text-warning me-1"></i> Feedback Sent</span>
-                                }
-                                else if (appt.Status == "Pending" || appt.Status == "Confirmed")
-                                {
-                                    using (Html.BeginForm("Cancel", "Appointment", new { id = appt.AppointmentID }, FormMethod.Post, new { @class = "d-inline" }))
-                                    {
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Are you sure you want to cancel this appointment?');">
-                                            <i class="bi bi-x-circle me-1"></i> Cancel
-                                        </button>
-                                    }
-                                }
-                                else
-                                {
-                                    <span class="text-muted" style="font-size: 0.85rem;">-</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <!-- Empty State -->
+        <div class="empty-state mt-3">
+            <div class="empty-state-icon">
+                <i class="bi bi-calendar-x"></i>
+            </div>
+            <h3 class="playfair-font mb-2">No Appointments Booked Yet</h3>
+            <p class="text-muted mb-4 col-md-6 mx-auto" style="line-height: 1.7;">
+                You haven't scheduled any grooming sessions yet. Browse our curated services catalog, select a stylist and lock in your appointment in seconds.
+            </p>
+            <a href="@Url.Action("Index", "Service")" class="btn btn-book-now px-5 py-3 fs-6">
+                <i class="bi bi-scissors me-2"></i> Browse Services & Book Now
+            </a>
         </div>
     }
 </div>

@@ -1,23 +1,92 @@
-@{ Layout = "~/Views/Shared/_Layout.cshtml"; }
+@{
+    ViewBag.Title = "Submit Feedback";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
 
-<h3>Submit Feedback</h3>
-@using (Html.BeginForm("Submit", "Feedback", FormMethod.Post))
-{
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="appointmentId" value="@ViewBag.AppointmentId" />
-    <div class="mb-3">
-        <label class="form-label">Rating (1-5)</label>
-        <select name="rating" class="form-control" required>
-            <option value="5">5 - Excellent</option>
-            <option value="4">4 - Good</option>
-            <option value="3">3 - Average</option>
-            <option value="2">2 - Poor</option>
-            <option value="1">1 - Very Poor</option>
-        </select>
+<div class="container py-4 py-lg-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <!-- Back to Dashboard -->
+            <div class="mb-4">
+                <a href="@Url.Action("CustomerDashboard", "Dashboard")" class="text-decoration-none text-muted d-inline-flex align-items-center gap-1 hover-gold" style="font-size: 0.92rem;">
+                    <i class="bi bi-arrow-left"></i> Back to My Dashboard
+                </a>
+            </div>
+
+            <div class="form-card">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-3" style="width: 68px; height: 68px;">
+                        <i class="bi bi-star-fill fs-2"></i>
+                    </div>
+                    <h2 class="playfair-font mb-1">How Was Your Grooming?</h2>
+                    <p class="text-muted" style="font-size: 0.9rem;">Your feedback helps us continuously elevate our barbershop standards.</p>
+                </div>
+
+                @using (Html.BeginForm("Submit", "Feedback", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="appointmentId" value="@ViewBag.AppointmentId" />
+
+                    <!-- Interactive Star Rating Selector -->
+                    <div class="mb-4">
+                        <label class="form-label text-center d-block text-dark mb-2">Select Your Rating</label>
+                        <div class="star-rating-container">
+                            <div class="star-rating-widget" id="starRatingGroup">
+                                <input type="radio" id="star5" name="rating" value="5" checked onchange="updateRatingFeedback(5)" />
+                                <label for="star5" title="5 stars - Exceptional"><i class="bi bi-star-fill"></i></label>
+
+                                <input type="radio" id="star4" name="rating" value="4" onchange="updateRatingFeedback(4)" />
+                                <label for="star4" title="4 stars - Great"><i class="bi bi-star-fill"></i></label>
+
+                                <input type="radio" id="star3" name="rating" value="3" onchange="updateRatingFeedback(3)" />
+                                <label for="star3" title="3 stars - Average"><i class="bi bi-star-fill"></i></label>
+
+                                <input type="radio" id="star2" name="rating" value="2" onchange="updateRatingFeedback(2)" />
+                                <label for="star2" title="2 stars - Poor"><i class="bi bi-star-fill"></i></label>
+
+                                <input type="radio" id="star1" name="rating" value="1" onchange="updateRatingFeedback(1)" />
+                                <label for="star1" title="1 star - Very Poor"><i class="bi bi-star-fill"></i></label>
+                            </div>
+                            <div class="rating-label-feedback" id="ratingTextFeedback">
+                                5 / 5 &mdash; Exceptional Service
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Client Comments -->
+                    <div class="mb-4">
+                        <label class="form-label text-dark" for="feedbackComments">Client Comments (Optional)</label>
+                        <textarea name="comments" id="feedbackComments" class="form-control" rows="4" placeholder="Tell us about the stylist, haircut, ambience, or overall experience..."></textarea>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                        <button type="submit" class="btn btn-book-now w-100 py-3 fs-6">
+                            <i class="bi bi-send-fill me-1"></i> Submit Review
+                        </button>
+                        <a href="@Url.Action("CustomerDashboard", "Dashboard")" class="btn btn-outline-secondary w-100 py-2" style="font-size: 0.88rem;">
+                            Skip for Now
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-        <label class="form-label">Comments</label>
-        <textarea name="comments" class="form-control" rows="4"></textarea>
-    </div>
-    <button type="submit" class="btn btn-primary">Submit Feedback</button>
+</div>
+
+@section scripts {
+    <script>
+        function updateRatingFeedback(stars) {
+            var labels = {
+                5: "5 / 5 \u2014 Exceptional Service",
+                4: "4 / 5 \u2014 Great Experience",
+                3: "3 / 5 \u2014 Good / Average Standard",
+                2: "2 / 5 \u2014 Needs Improvement",
+                1: "1 / 5 \u2014 Unsatisfactory Experience"
+            };
+            var feedbackEl = document.getElementById("ratingTextFeedback");
+            if (feedbackEl && labels[stars]) {
+                feedbackEl.innerText = labels[stars];
+            }
+        }
+    </script>
 }

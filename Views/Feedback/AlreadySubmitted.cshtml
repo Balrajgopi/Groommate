@@ -1,5 +1,28 @@
-﻿@{ Layout = "~/Views/Shared/_Layout.cshtml"; }
+@{
+    ViewBag.Title = "Feedback Submitted";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
 
-<h3>Feedback Submitted</h3>
-<p>You have already submitted feedback for this appointment or the link is invalid.</p>
-<a href="@Url.Action("CustomerDashboard", "Dashboard")" class="btn btn-primary">Back to Dashboard</a>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5 text-center">
+            <div class="card p-5 border-0 shadow-lg" style="border-radius: 24px;">
+                <div class="d-inline-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info rounded-circle mx-auto mb-4" style="width: 80px; height: 80px;">
+                    <i class="bi bi-info-circle-fill fs-1"></i>
+                </div>
+                <h2 class="playfair-font mb-2">Review Already Recorded</h2>
+                <p class="text-muted mb-4" style="line-height: 1.7;">
+                    You have already submitted a review for this appointment session. Thank you for your valuable feedback!
+                </p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                    <a href="@Url.Action("CustomerDashboard", "Dashboard")" class="btn btn-primary px-4 py-2">
+                        <i class="bi bi-speedometer2 me-1"></i> Back to Dashboard
+                    </a>
+                    <a href="@Url.Action("Index", "Service")" class="btn btn-book-now px-4 py-2">
+                        <i class="bi bi-scissors me-1"></i> Browse Services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

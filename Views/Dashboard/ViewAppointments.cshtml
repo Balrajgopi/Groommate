@@ -1,47 +1,96 @@
-﻿@model IEnumerable<GroomMate.Models.Appointment>
-@{ ViewBag.Title = "My Appointments"; Layout = "~/Views/Shared/_Layout.cshtml"; }
+@model IEnumerable<GroomMate.Models.Appointment>
+@{ 
+    ViewBag.Title = "My Appointments"; 
+    Layout = "~/Views/Shared/_Layout.cshtml"; 
+}
 
-<h3>My Appointments</h3>
-<a href="@Url.Action("CustomerDashboard", "Dashboard")" class="btn btn-info mb-3">Back to Dashboard</a>
+<div class="container py-4 py-lg-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="playfair-font mb-1">Appointment History</h2>
+            <p class="text-muted mb-0">Detailed view of your past and upcoming bookings.</p>
+        </div>
+        <a href="@Url.Action("CustomerDashboard", "Dashboard")" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Service</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var appointment in Model)
-        {
-            <tr>
-                <td>@appointment.Service.ServiceName</td>
-                <td>@appointment.AppointmentDate.ToString("dd-MM-yyyy hh:mm tt")</td>
-                <td>@appointment.Status</td>
-                <td>
-                    @if (appointment.Status == "Completed")
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive-container">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Service</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model)
                     {
-                        // Check if feedback has already been given
-                        var db = new GroomMate.Models.GroomMateContext();
-                        var hasFeedback = db.Feedbacks.Any(f => f.AppointmentID == appointment.AppointmentID);
+                        <tr>
+                            <td class="ps-4 fw-bold text-dark">@appointment.Service.ServiceName</td>
+                            <td>
+                                <i class="bi bi-calendar3 me-2 text-warning"></i>
+                                @appointment.AppointmentDate.ToString("dd-MM-yyyy hh:mm tt")
+                            </td>
+                            <td>
+                                @if (appointment.Status == "Completed")
+                                {
+                                    <span class="badge badge-completed"><i class="bi bi-patch-check-fill"></i> Completed</span>
+                                }
+                                else if (appointment.Status == "Confirmed")
+                                {
+                                    <span class="badge badge-confirmed"><i class="bi bi-check-circle-fill"></i> Confirmed</span>
+                                }
+                                else if (appointment.Status == "Cancelled")
+                                {
+                                    <span class="badge badge-cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-pending"><i class="bi bi-hourglass-split"></i> @appointment.Status</span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                @if (appointment.Status == "Completed")
+                                {
+                                    var db = new GroomMate.Models.GroomMateContext();
+                                    var hasFeedback = db.Feedbacks.Any(f => f.AppointmentID == appointment.AppointmentID);
 
-                        if (hasFeedback)
-                        {
-                            <span class="badge bg-success">Feedback Submitted</span>
-                        }
-                        else
-                        {
-                            <a href="@Url.Action("Submit", "Feedback", new { appointmentId = appointment.AppointmentID })" class="btn btn-primary btn-sm">Give Feedback</a>
-                        }
+                                    if (hasFeedback)
+                                    {
+                                        <span class="badge bg-light text-muted border">
+                                            <i class="bi bi-star-fill text-warning me-1"></i> Feedback Submitted
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <a href="@Url.Action("Submit", "Feedback", new { appointmentId = appointment.AppointmentID })" class="btn btn-outline-warning btn-sm">
+                                            <i class="bi bi-star me-1"></i> Give Feedback
+                                        </a>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size: 0.85rem;">No actions</span>
+                                }
+                            </td>
+                        </tr>
                     }
-                    else
-                    {
-                        <span class="text-muted">No actions available</span>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-calendar-x"></i></div>
+            <h3 class="playfair-font mb-2">No Appointments Recorded</h3>
+            <p class="text-muted mb-4">You have no appointment history to display.</p>
+            <a href="@Url.Action("Index", "Service")" class="btn btn-book-now">Browse Services</a>
+        </div>
+    }
+</div>

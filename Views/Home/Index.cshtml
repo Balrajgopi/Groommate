@@ -2,65 +2,184 @@
     ViewBag.Title = "Home";
 }
 
-<div class="container py-4">
-    <!-- Hero Section (No central CTA button as per project requirements) -->
-    <div class="hero-section text-center text-sm-start d-flex align-items-center">
-        <div class="py-5 px-sm-3 col-lg-8">
-            <span class="text-warning text-uppercase fw-bold letter-spacing-2 d-block mb-3" style="font-size: 0.9rem;">Modern Grooming For Gentlemen</span>
-            <h1 class="hero-title playfair-font text-white">Welcome to GroomMate</h1>
-            <p class="hero-subtitle text-muted">
-                Style, simplified. GroomMate is your premium online platform for booking salon services. 
-                Skip the wait, view operating hours, and schedule your appointment effortlessly.
-            </p>
+<!-- Hero Section -->
+<div class="container py-3 py-sm-4 py-lg-5">
+    <div class="card card-dark-gold border-0 hero-card mb-4 mb-lg-5">
+        <!-- Background Ambient Glow -->
+        <div class="position-absolute top-0 end-0 p-5 pe-none opacity-25 d-none d-md-block" style="transform: translate(20%, -20%);">
+            <div style="width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, #f59e0b 0%, rgba(245,158,11,0) 70%); filter: blur(40px);"></div>
+        </div>
+
+        <div class="row align-items-center position-relative z-1 py-2">
+            <div class="col-lg-8 col-xl-7">
+                <div class="hero-pill mb-3">
+                    <i class="bi bi-star-fill text-warning" style="font-size: 0.75rem;"></i>
+                    <span class="hero-pill-text">Premier Men's Grooming Platform</span>
+                </div>
+
+                <h1 class="hero-heading text-white mb-3">
+                    Masterful Grooming. <br/>
+                    <span style="background: linear-gradient(135deg, #ffffff 30%, #fbbf24 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Effortlessly Scheduled.</span>
+                </h1>
+
+                <p class="text-light opacity-85 fs-5 mb-4 fw-light" style="max-width: 620px; line-height: 1.7;">
+                    Experience luxury barbershop craftsmanship with modern convenience. Browse our curated treatments, choose your certified stylist, and lock in your session in seconds.
+                </p>
+
+                <div class="d-flex flex-column flex-sm-row flex-wrap gap-2 gap-sm-3 mb-4">
+                    <a href="@Url.Action("Index", "Service")" class="btn btn-book-now px-4 py-3 fs-6">
+                        <i class="bi bi-scissors me-1"></i> Browse &amp; Book Services
+                    </a>
+                    <a href="@Url.Action("Contact", "Home")" class="btn btn-outline-light px-4 py-3 fs-6">
+                        <i class="bi bi-clock-history me-1"></i> Salon Hours &amp; Location
+                    </a>
+                </div>
+
+                <!-- Trust Statistics Row (Fluid & Wrap Safe) -->
+                <div class="hero-stats-row">
+                    <div class="hero-stat-item">
+                        <div class="stat-num">9+</div>
+                        <div class="stat-lbl">Grooming Services</div>
+                    </div>
+                    <div class="hero-stat-item">
+                        <div class="stat-num d-flex align-items-center gap-1">
+                            5.0 <i class="bi bi-star-fill text-warning" style="font-size: 0.95rem;"></i>
+                        </div>
+                        <div class="stat-lbl">Customer Rated</div>
+                    </div>
+                    <div class="hero-stat-item">
+                        <div class="stat-num">0 min</div>
+                        <div class="stat-lbl">Salon Wait Time</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-xl-5 d-none d-lg-block text-center position-relative">
+                <div class="p-4 rounded-4" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 15px 35px rgba(0,0,0,0.3);">
+                    <div class="d-flex align-items-center justify-content-center bg-warning bg-opacity-20 text-warning rounded-circle mx-auto mb-3" style="width: 70px; height: 70px;">
+                        <i class="bi bi-shield-check fs-1"></i>
+                    </div>
+                    <h4 class="text-white playfair-font mb-2">Instant Confirmation</h4>
+                    <p class="text-light opacity-75 mb-3" style="font-size: 0.88rem; line-height: 1.6;">
+                        No telephone queues or uncertainty. Real-time slot availability, instant booking confirmation, and transparent cash payments.
+                    </p>
+                    <a href="@Url.Action("Index", "Service")" class="btn btn-outline-warning btn-sm w-100 rounded-pill py-2">
+                        View Service Menu <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Features Section -->
-    <div class="text-center mb-5 mt-5">
-        <h2 class="playfair-font mb-2">Designed For The Modern Man</h2>
-        <p class="text-muted col-md-6 mx-auto">Experience a seamless bridge between premium barbershop craftsmanship and effortless online management.</p>
-        <div class="mx-auto bg-warning" style="width: 50px; height: 2px; border-radius: 1px;"></div>
+    <!-- 3-Step Interactive Booking Journey -->
+    <div class="text-center mb-4 mb-lg-5">
+        <span class="text-warning text-uppercase fw-bold letter-spacing-1 d-block mb-2" style="font-size: 0.8rem; letter-spacing: 2px;">The GroomMate Journey</span>
+        <h2 class="playfair-font display-6 mb-3">How It Works</h2>
+        <p class="text-muted col-md-6 mx-auto">From discovery to looking sharp, your grooming journey is simple and seamless.</p>
+        <div class="mx-auto bg-warning" style="width: 50px; height: 3px; border-radius: 2px;"></div>
     </div>
 
-    <div class="row g-4 mb-5">
+    <div class="row g-4 mb-4 mb-lg-5">
         <div class="col-md-4">
-            <div class="card border-0 h-100 p-4 text-center">
-                <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-4 mx-auto" style="width: 60px; height: 60px;">
-                    <i class="bi bi-calendar2-check fs-3"></i>
+            <div class="card h-100 border-0 p-4 text-center card-hover" style="border: 1px solid #e2e8f0; border-radius: 20px;">
+                <div class="position-relative d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-4 mx-auto" style="width: 70px; height: 70px;">
+                    <span class="position-absolute top-0 end-0 badge rounded-pill bg-dark text-warning border border-warning" style="transform: translate(25%, -25%); font-size: 0.75rem;">Step 1</span>
+                    <i class="bi bi-scissors fs-2"></i>
                 </div>
-                <h4 class="playfair-font mb-3">Easy Booking</h4>
-                <p class="text-muted mb-0" style="font-size: 0.9rem; line-height: 1.6;">
-                    Browse our grooming catalog, choose your favorite services, and select a time slot that matches your schedule in just a few clicks.
+                <h4 class="playfair-font mb-2">1. Select Your Service</h4>
+                <p class="text-muted mb-0" style="font-size: 0.9rem; line-height: 1.7;">
+                    Browse our full catalog of premium haircuts, beard sculpting, facial treatments, and spa packages with upfront pricing.
                 </p>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card border-0 h-100 p-4 text-center">
-                <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-4 mx-auto" style="width: 60px; height: 60px;">
-                    <i class="bi bi-speedometer2 fs-3"></i>
+            <div class="card h-100 border-0 p-4 text-center card-hover" style="border: 1px solid #e2e8f0; border-radius: 20px;">
+                <div class="position-relative d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-4 mx-auto" style="width: 70px; height: 70px;">
+                    <span class="position-absolute top-0 end-0 badge rounded-pill bg-dark text-warning border border-warning" style="transform: translate(25%, -25%); font-size: 0.75rem;">Step 2</span>
+                    <i class="bi bi-calendar2-week fs-2"></i>
                 </div>
-                <h4 class="playfair-font mb-3">Manage Your Time</h4>
-                <p class="text-muted mb-0" style="font-size: 0.9rem; line-height: 1.6;">
-                    Keep track of your bookings through your personal dashboard. Cancel or view status updates directly without making phone calls.
+                <h4 class="playfair-font mb-2">2. Choose Date &amp; Time</h4>
+                <p class="text-muted mb-0" style="font-size: 0.9rem; line-height: 1.7;">
+                    Select an appointment slot that fits your lifestyle. Real-time conflict checks prevent double booking and ensure your slot is reserved.
                 </p>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card border-0 h-100 p-4 text-center">
-                <div class="d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-4 mx-auto" style="width: 60px; height: 60px;">
-                    <i class="bi bi-scissors fs-3"></i>
+            <div class="card h-100 border-0 p-4 text-center card-hover" style="border: 1px solid #e2e8f0; border-radius: 20px;">
+                <div class="position-relative d-inline-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning rounded-circle mb-4 mx-auto" style="width: 70px; height: 70px;">
+                    <span class="position-absolute top-0 end-0 badge rounded-pill bg-dark text-warning border border-warning" style="transform: translate(25%, -25%); font-size: 0.75rem;">Step 3</span>
+                    <i class="bi bi-check2-circle fs-2"></i>
                 </div>
-                <h4 class="playfair-font mb-3">Premium Styling</h4>
-                <p class="text-muted mb-0" style="font-size: 0.9rem; line-height: 1.6;">
-                    Our certified styling professionals are equipped with high-end tools to deliver custom haircuts, beard trims, and skin treatments.
+                <h4 class="playfair-font mb-2">3. Arrive &amp; Look Sharp</h4>
+                <p class="text-muted mb-0" style="font-size: 0.9rem; line-height: 1.7;">
+                    Walk in to our Ulhasnagar salon at your scheduled time. Your master stylist is ready, zero waiting required. Pay cash at the salon.
                 </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- The GroomMate Difference Section -->
+    <div class="card border-0 p-3 p-sm-4 p-md-5 mb-4 mb-lg-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; border-radius: 24px;">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <span class="text-warning text-uppercase fw-bold d-block mb-2" style="font-size: 0.78rem; letter-spacing: 1.5px;">Excellence In Every Cut</span>
+                <h2 class="playfair-font text-white mb-3 display-6">Why Modern Gentlemen Choose GroomMate</h2>
+                <p class="text-light opacity-75 mb-4" style="line-height: 1.8; font-size: 0.95rem;">
+                    We merge the timeless tradition of master barbershop craftsmanship with seamless digital management. Enjoy precision, hygiene, and luxury hospitality on every visit.
+                </p>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-patch-check-fill text-warning fs-4"></i>
+                            <div>
+                                <h6 class="text-white mb-0 fw-bold">Certified Stylists</h6>
+                                <small class="text-light opacity-75">Trained specialists</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-clock-history text-warning fs-4"></i>
+                            <div>
+                                <h6 class="text-white mb-0 fw-bold">Zero Wait Time</h6>
+                                <small class="text-light opacity-75">Guaranteed slot timing</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-shield-lock-fill text-warning fs-4"></i>
+                            <div>
+                                <h6 class="text-white mb-0 fw-bold">Sanitized Tools</h6>
+                                <small class="text-light opacity-75">Strict hygiene protocols</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-star-fill text-warning fs-4"></i>
+                            <div>
+                                <h6 class="text-white mb-0 fw-bold">Live Reviews</h6>
+                                <small class="text-light opacity-75">Verified feedback</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 text-center">
+                <div class="p-4 p-md-5 rounded-4" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <h3 class="playfair-font text-white mb-3">Ready For Your Transformation?</h3>
+                    <p class="text-light opacity-75 mb-4" style="font-size: 0.9rem;">
+                        Join hundreds of satisfied gentlemen. Book your appointment now in under 60 seconds.
+                    </p>
+                    <a href="@Url.Action("Index", "Service")" class="btn btn-book-now px-4 px-sm-5 py-2 py-sm-3 w-100 fs-6">
+                        <i class="bi bi-scissors me-2"></i> Book An Appointment Now
+                    </a>
+                </div>
             </div>
         </div>
     </div>
 </div>
-
-@section scripts {
-    @* page-specific scripts here if needed *@
-}

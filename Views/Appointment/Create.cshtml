@@ -5,25 +5,74 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="container py-4">
+<div class="container py-4 py-lg-5">
     <div class="row justify-content-center">
-        <div class="col-lg-10">
+        <div class="col-lg-10 col-xl-9">
+            <!-- Back Navigation -->
             <div class="mb-4">
-                <a href="@Url.Action("Index", "Service")" class="text-decoration-none text-muted" style="font-size: 0.9rem;">
-                    <i class="bi bi-arrow-left me-1"></i> Back to Services
+                <a href="@Url.Action("Index", "Service")" class="text-decoration-none text-muted d-inline-flex align-items-center gap-1 hover-gold" style="font-size: 0.92rem;">
+                    <i class="bi bi-arrow-left"></i> Back to Service Catalog
                 </a>
             </div>
 
+            <!-- Booking Stepper Indicator -->
+            <div class="card border-0 p-3 mb-4 shadow-sm" style="border-radius: 16px; background: #ffffff;">
+                <div class="d-flex align-items-center justify-content-between px-md-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle bg-success text-white fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                            <i class="bi bi-check-lg"></i>
+                        </div>
+                        <div class="d-none d-sm-block">
+                            <span class="text-muted d-block" style="font-size: 0.72rem; text-transform: uppercase;">Step 1</span>
+                            <span class="fw-bold text-dark" style="font-size: 0.85rem;">Service Selected</span>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1 mx-1 mx-sm-3" style="height: 2px; background: var(--gm-gold-500);"></div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle bg-warning text-dark fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem; box-shadow: 0 0 10px rgba(245,158,11,0.5);">
+                            2
+                        </div>
+                        <div class="d-none d-sm-block">
+                            <span class="text-warning fw-bold d-block" style="font-size: 0.72rem; text-transform: uppercase;">Step 2 (Active)</span>
+                            <span class="fw-bold text-dark" style="font-size: 0.85rem;">Date & Time</span>
+                        </div>
+                    </div>
+
+                    <div class="flex-grow-1 mx-1 mx-sm-3" style="height: 2px; background: #e2e8f0;"></div>
+
+                    <div class="d-flex align-items-center gap-2 opacity-50">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle bg-light text-muted fw-bold" style="width: 32px; height: 32px; font-size: 0.85rem; border: 1px solid #cbd5e1;">
+                            3
+                        </div>
+                        <div class="d-none d-sm-block">
+                            <span class="text-muted d-block" style="font-size: 0.72rem; text-transform: uppercase;">Step 3</span>
+                            <span class="fw-bold text-muted" style="font-size: 0.85rem;">Confirmation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="row g-4">
-                <!-- Left: Booking Form -->
+                <!-- Left: Booking Form Card -->
                 <div class="col-md-7">
                     <div class="form-card">
-                        <span class="text-warning text-uppercase fw-bold letter-spacing-1 d-block mb-1" style="font-size: 0.8rem;">Secure Your Spot</span>
-                        <h2 class="playfair-font mb-4">Book Appointment</h2>
-                        
-                        <div class="bg-light p-3 rounded-3 mb-4 border-start border-warning border-3">
-                            <span class="text-muted d-block" style="font-size: 0.8rem; text-transform: uppercase;">Selected Service</span>
-                            <span class="fw-bold fs-5 text-dark">@ViewBag.ServiceName</span>
+                        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3);">
+                            <i class="bi bi-calendar2-check text-warning" style="font-size: 0.8rem;"></i>
+                            <span class="text-warning fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 1px;">Lock In Your Seat</span>
+                        </div>
+                        <h2 class="playfair-font mb-4">Book Your Appointment</h2>
+
+                        <!-- Selected Service Highlight Box -->
+                        <div class="p-3 rounded-3 mb-4 d-flex align-items-center justify-content-between" style="background: #fffbeb; border: 1.5px solid #fef3c7; border-left: 5px solid var(--gm-gold-500);">
+                            <div>
+                                <span class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Selected Grooming Service</span>
+                                <span class="fw-bold fs-5 text-dark">@ViewBag.ServiceName</span>
+                            </div>
+                            <a href="@Url.Action("Index", "Service")" class="btn btn-outline-secondary btn-sm" style="font-size: 0.78rem;">
+                                Change
+                            </a>
                         </div>
 
                         @using (Html.BeginForm())
@@ -32,8 +81,8 @@
 
                             if (!ViewData.ModelState.IsValid)
                             {
-                                <div class="alert alert-danger border-0 rounded-3 mb-4 d-flex align-items-center" style="background-color: #f8d7da; color: #842029; padding: 0.85rem 1.1rem;" role="alert">
-                                    <i class="bi bi-exclamation-triangle-fill me-2 fs-5 flex-shrink-0"></i>
+                                <div class="alert alert-danger border-0 rounded-3 mb-4 d-flex align-items-center" style="background-color: #fef2f2; color: #991b1b; padding: 0.9rem 1.1rem; border: 1px solid #fecaca !important;" role="alert">
+                                    <i class="bi bi-exclamation-triangle-fill me-2 fs-5 flex-shrink-0 text-danger"></i>
                                     <div class="w-100">
                                         @Html.ValidationSummary(false, "", new { @class = "mb-0 text-danger alert-validation-clean", style = "font-size: 0.9rem;" })
                                     </div>
@@ -43,53 +92,84 @@
                             @Html.HiddenFor(model => model.ServiceID)
 
                             <div class="mb-4">
-                                @Html.LabelFor(model => model.AppointmentDate, "Select Date & Time", new { @class = "form-label text-dark" })
-                                @Html.EditorFor(model => model.AppointmentDate, new { htmlAttributes = new { @class = "form-control", type = "datetime-local", required = "required" } })
+                                @Html.LabelFor(model => model.AppointmentDate, "Select Date & Time Slot", new { @class = "form-label text-dark" })
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-clock-history"></i></span>
+                                    @Html.EditorFor(model => model.AppointmentDate, new { htmlAttributes = new { @class = "form-control", type = "datetime-local", required = "required" } })
+                                </div>
+                                <small class="text-muted mt-2 d-block" style="font-size: 0.8rem;">
+                                    <i class="bi bi-info-circle text-warning me-1"></i>
+                                    Please choose a future time within salon business hours (9 AM &ndash; 10 PM, Closed Tuesdays).
+                                </small>
                             </div>
 
-                            <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-book-now px-4 py-2">Confirm Booking</button>
-                                <a href="@Url.Action("Index", "Service")" class="btn btn-outline-secondary px-4 py-2">Cancel</a>
+                            <div class="p-3 rounded-3 mb-4 bg-light border" style="font-size: 0.85rem;">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="text-muted"><i class="bi bi-cash me-1 text-success"></i> Payment Method:</span>
+                                    <strong class="text-dark">Cash at Salon</strong>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="text-muted"><i class="bi bi-shield-check me-1 text-primary"></i> Cancellation Policy:</span>
+                                    <span class="text-dark">Free cancellation via Dashboard</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column flex-sm-row gap-2">
+                                <button type="submit" class="btn btn-book-now px-4 py-2 flex-grow-1">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Confirm Booking
+                                </button>
+                                <a href="@Url.Action("Index", "Service")" class="btn btn-outline-secondary px-4 py-2">
+                                    Cancel
+                                </a>
                             </div>
                         }
                     </div>
                 </div>
 
-                <!-- Right: Salon Hours Sidebar -->
+                <!-- Right: Business Hours & Policy Sidebar -->
                 <div class="col-md-5">
                     <div class="hours-widget">
                         <h4 class="playfair-font d-flex align-items-center">
-                            <i class="bi bi-clock me-2 text-warning"></i> Salon Business Hours
+                            <i class="bi bi-clock me-2 text-warning"></i> Salon Working Hours
                         </h4>
-                        <p class="text-muted mb-4" style="font-size: 0.85rem; line-height: 1.5;">Please schedule your appointment within our business hours. The salon is closed on Tuesdays.</p>
+                        <p class="text-light opacity-75 mb-4" style="font-size: 0.85rem; line-height: 1.6;">
+                            Appointments must be scheduled within our operating hours. The salon is strictly closed on Tuesdays.
+                        </p>
                         
                         <div class="hours-row">
                             <span>Monday</span>
-                            <span>9:00 AM - 10:00 PM</span>
+                            <span class="badge bg-light text-dark">9:00 AM &ndash; 10:00 PM</span>
                         </div>
                         <div class="hours-row closed">
                             <span>Tuesday</span>
-                            <span>Closed (Weekly Off)</span>
+                            <span class="badge bg-danger bg-opacity-25 text-danger border border-danger border-opacity-50">CLOSED</span>
                         </div>
                         <div class="hours-row">
                             <span>Wednesday</span>
-                            <span>9:00 AM - 10:00 PM</span>
+                            <span class="badge bg-light text-dark">9:00 AM &ndash; 10:00 PM</span>
                         </div>
                         <div class="hours-row">
                             <span>Thursday</span>
-                            <span>9:00 AM - 10:00 PM</span>
+                            <span class="badge bg-light text-dark">9:00 AM &ndash; 10:00 PM</span>
                         </div>
                         <div class="hours-row">
                             <span>Friday</span>
-                            <span>9:00 AM - 10:00 PM</span>
+                            <span class="badge bg-light text-dark">9:00 AM &ndash; 10:00 PM</span>
                         </div>
-                        <div class="hours-row">
+                        <div class="hours-row highlight">
                             <span>Saturday</span>
-                            <span>8:00 AM - 9:00 PM</span>
+                            <span class="badge bg-warning text-dark">8:00 AM &ndash; 9:00 PM</span>
                         </div>
                         <div class="hours-row">
                             <span>Sunday</span>
-                            <span>10:00 AM - 6:00 PM</span>
+                            <span class="badge bg-light text-dark">10:00 AM &ndash; 6:00 PM</span>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-center">
+                            <small class="text-light opacity-75 d-block mb-2">Need immediate assistance or special slots?</small>
+                            <a href="tel:8087809053" class="btn btn-outline-warning btn-sm w-100 rounded-pill">
+                                <i class="bi bi-telephone-fill me-1"></i> Call Salon: 8087809053
+                            </a>
                         </div>
                     </div>
                 </div>

@@ -1,13 +1,28 @@
-﻿<!DOCTYPE html>
-<html>
-<head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
-</head>
-<body>
-    <hgroup>
-        <h1>Error.</h1>
-        <h2>An error occurred while processing your request.</h2>
-    </hgroup>
-</body>
-</html>
+@{
+    ViewBag.Title = "Error";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6 text-center">
+            <div class="card p-5 border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mx-auto mb-4" style="width: 75px; height: 75px;">
+                    <i class="bi bi-exclamation-octagon fs-1"></i>
+                </div>
+                <h2 class="playfair-font mb-2">Something Went Wrong</h2>
+                <p class="text-muted mb-4" style="line-height: 1.7;">
+                    An unexpected error occurred while processing your request. Please try again or return to the home page.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary px-4">
+                        <i class="bi bi-house-door me-1"></i> Back to Home
+                    </a>
+                    <a href="@Url.Action("Index", "Service")" class="btn btn-book-now px-4">
+                        <i class="bi bi-scissors me-1"></i> Browse Services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
