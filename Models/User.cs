@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -18,6 +18,10 @@ namespace GroomMate.Models
         [ForeignKey("Role")]
         public int RoleID { get; set; }
         public virtual Role Role { get; set; }
+
+        // --- PASSWORD RESET FIELDS ---
+        public string ResetToken { get; set; }
+        public System.DateTime? ResetTokenExpiry { get; set; }
 
         // --- NAVIGATION PROPERTIES ---
 

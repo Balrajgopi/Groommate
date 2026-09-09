@@ -43,6 +43,23 @@ namespace GroomMate.Controllers
                 db.Users.Add(user);
                 db.SaveChanges();
 
+                // *** AUTO LOGIN AFTER REGISTRATION ***
+                // Fetch the saved user with Role for session
+                var savedUser = db.Users.Include(u => u.Role).FirstOrDefault(u => u.UserID == user.UserID);
+                
+                if (savedUser != null)
+                {
+                    // Authenticate
+                    FormsAuthentication.SetAuthCookie(savedUser.Username, false);
+
+                    // Set Session
+                    Session["UserID"] = savedUser.UserID;
+                    Session["Username"] = savedUser.Username;
+                    Session["Role"] = savedUser.Role.RoleName;
+
+                    return RedirectToAction("CustomerDashboard", "Dashboard");
+                }
+
                 return RedirectToAction("Login", "Account");
             }
             return View(user);
@@ -126,6 +143,83 @@ namespace GroomMate.Controllers
             FormsAuthentication.SignOut();
             Session.Abandon(); // Clears the session
             return RedirectToAction("Login", "Account");
+        }
+
+        // *** FORGOT PASSWORD ACTIONS ***
+
+        [HttpGet]
+        public ActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ForgotPassword(string emailOrUsername)
+        {
+            if (string.IsNullOrWhiteSpace(emailOrUsername))
+            {
+                ModelState.AddModelError("", "Please enter your email or username.");
+                return View();
+            }
+
+            var user = db.Users.FirstOrDefault(u => !u.IsDeleted && (u.Email.ToLower() == emailOrUsername.ToLower() || u.Username.ToLower() == emailOrUsername.ToLower()));
+            if (user != null)
+            {
+                user.ResetToken = System.Guid.NewGuid().ToString("N");
+                user.ResetTokenExpiry = System.DateTime.UtcNow.AddHours(1);
+                db.SaveChanges();
+
+                string resetUrl = Url.Action("ResetPassword", "Account", new { token = user.ResetToken }, Request.Url.Scheme);
+                GroomMate.Security.EmailService.SendPasswordResetEmail(user.Email, resetUrl);
+            }
+
+            TempData["Message"] = "If your account exists, a password reset link has been sent to your email.";
+            return RedirectToAction("Login");
+        }
+
+        [HttpGet]
+        public ActionResult ResetPassword(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return new HttpStatusCodeResult(System.Net.HttpStatusCode.BadRequest, "Invalid token.");
+
+            var user = db.Users.FirstOrDefault(u => u.ResetToken == token && u.ResetTokenExpiry > System.DateTime.UtcNow);
+            if (user == null)
+            {
+                TempData["Error"] = "The password reset link is invalid or has expired.";
+                return RedirectToAction("Login");
+            }
+
+            ViewBag.Token = token;
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ResetPassword(string token, string newPassword, string confirmPassword)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return new HttpStatusCodeResult(System.Net.HttpStatusCode.BadRequest, "Invalid token.");
+            if (string.IsNullOrWhiteSpace(newPassword) || newPassword != confirmPassword)
+            {
+                ModelState.AddModelError("", "Passwords do not match or are invalid.");
+                ViewBag.Token = token;
+                return View();
+            }
+
+            var user = db.Users.FirstOrDefault(u => u.ResetToken == token && u.ResetTokenExpiry > System.DateTime.UtcNow);
+            if (user == null)
+            {
+                TempData["Error"] = "The password reset link is invalid or has expired.";
+                return RedirectToAction("Login");
+            }
+
+            user.Password = newPassword;
+            user.ResetToken = null;
+            user.ResetTokenExpiry = null;
+            db.SaveChanges();
+
+            TempData["Message"] = "Your password has been reset successfully. You can now log in.";
+            return RedirectToAction("Login");
         }
 
         // *** END: NEW LOGIN/LOGOUT ACTIONS ***

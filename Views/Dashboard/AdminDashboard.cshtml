@@ -24,9 +24,12 @@
             <h2 class="playfair-font mb-1">Salon Operations & Appointments</h2>
             <p class="text-muted mb-0">Oversee customer appointments, assign stylists, confirm bookings, and analyze client reviews.</p>
         </div>
-        <div class="d-flex gap-2">
-            <a href="@Url.Action("Index", "Service")" class="btn btn-primary btn-sm">
-                <i class="bi bi-scissors me-1"></i> View Services
+        <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+            <a href="@Url.Action("ManageServices", "Admin")" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold shadow-sm hover-elevate">
+                <i class="bi bi-scissors me-1"></i> Manage Services
+            </a>
+            <a href="@Url.Action("ManageStaff", "Admin")" class="btn btn-outline-info btn-sm rounded-pill px-3 fw-semibold shadow-sm hover-elevate">
+                <i class="bi bi-people-fill me-1"></i> Manage Staff
             </a>
         </div>
     </div>

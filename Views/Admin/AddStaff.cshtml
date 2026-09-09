@@ -1,0 +1,50 @@
+@model GroomMate.Models.User
+
+@{
+    ViewBag.Title = "Add Staff";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-dark text-white rounded-top-4 py-3">
+                    <h4 class="mb-0 playfair-font text-warning"><i class="bi bi-person-plus-fill me-2"></i>Add New Staff</h4>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    @using (Html.BeginForm("AddStaff", "Admin", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.FullName, "Full Name", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.FullName, new { @class = "form-control form-control-lg", required = "required" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Username, "Username", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.Username, new { @class = "form-control form-control-lg", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+                        </div>
+                        
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Email, "Email", new { @class = "form-label fw-bold" })
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control form-control-lg", type = "email", required = "required" })
+                        </div>
+                        
+                        <div class="mb-4">
+                            @Html.LabelFor(m => m.Password, "Password", new { @class = "form-label fw-bold" })
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control form-control-lg", required = "required" })
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg fw-bold text-dark rounded-pill">Create Staff Account</button>
+                            <a href="@Url.Action("ManageStaff", "Admin")" class="btn btn-light rounded-pill">Cancel</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

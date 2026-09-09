@@ -73,6 +73,160 @@ namespace GroomMate.Controllers
             return RedirectToAction("AdminDashboard", "Dashboard");
         }
 
+        // ================= SERVICE MANAGEMENT =================
+
+        public ActionResult ManageServices()
+        {
+            var services = db.Services.ToList();
+            return View(services);
+        }
+
+        [HttpGet]
+        public ActionResult AddService()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddService(Service model)
+        {
+            if (ModelState.IsValid)
+            {
+                if (model.Price < 0)
+                {
+                    ModelState.AddModelError("Price", "Price cannot be negative.");
+                    return View(model);
+                }
+                
+                db.Services.Add(model);
+                db.SaveChanges();
+                return RedirectToAction("ManageServices");
+            }
+            return View(model);
+        }
+
+        [HttpGet]
+        public ActionResult EditService(int? id)
+        {
+            if (id == null) return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            var service = db.Services.Find(id);
+            if (service == null) return HttpNotFound();
+            return View(service);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult EditService(Service model)
+        {
+            if (ModelState.IsValid)
+            {
+                if (model.Price < 0)
+                {
+                    ModelState.AddModelError("Price", "Price cannot be negative.");
+                    return View(model);
+                }
+
+                db.Entry(model).State = EntityState.Modified;
+                db.SaveChanges();
+                return RedirectToAction("ManageServices");
+            }
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult RemoveService(int id)
+        {
+            var service = db.Services.Find(id);
+            if (service == null) return HttpNotFound();
+            
+            // Check for dependent appointments
+            bool hasAppointments = db.Appointments.Any(a => a.ServiceID == id);
+            if (hasAppointments)
+            {
+                // Soft delete by making it inactive instead of hard deleting to preserve historical records
+                service.IsActive = false;
+                db.SaveChanges();
+                TempData["Message"] = "Service made inactive because it has historical appointments.";
+            }
+            else
+            {
+                db.Services.Remove(service);
+                db.SaveChanges();
+                TempData["Message"] = "Service successfully removed.";
+            }
+
+            return RedirectToAction("ManageServices");
+        }
+
+        // ================= STAFF MANAGEMENT =================
+
+        public ActionResult ManageStaff()
+        {
+            var staffRole = db.Roles.FirstOrDefault(r => r.RoleName == "Staff");
+            if (staffRole == null) return new HttpStatusCodeResult(HttpStatusCode.InternalServerError, "Staff role not found");
+
+            var staffMembers = db.Users.Where(u => u.RoleID == staffRole.RoleID && !u.IsDeleted).ToList();
+            return View(staffMembers);
+        }
+
+        [HttpGet]
+        public ActionResult AddStaff()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddStaff(User model)
+        {
+            if (ModelState.IsValid)
+            {
+                if (db.Users.Any(u => u.Username.ToLower() == model.Username.ToLower()))
+                {
+                    ModelState.AddModelError("Username", "Username is already taken.");
+                    return View(model);
+                }
+
+                var staffRole = db.Roles.FirstOrDefault(r => r.RoleName == "Staff");
+                if (staffRole == null) return new HttpStatusCodeResult(HttpStatusCode.InternalServerError, "Staff role not found");
+
+                model.RoleID = staffRole.RoleID;
+                model.IsDeleted = false;
+
+                db.Users.Add(model);
+                db.SaveChanges();
+                return RedirectToAction("ManageStaff");
+            }
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult RemoveStaff(int id)
+        {
+            var staff = db.Users.Find(id);
+            if (staff == null) return HttpNotFound();
+
+            bool hasAppointments = db.Appointments.Any(a => a.StaffId == id);
+            if (hasAppointments)
+            {
+                // Soft delete
+                staff.IsDeleted = true;
+                db.SaveChanges();
+                TempData["Message"] = "Staff marked as deleted (cannot hard delete due to existing appointments).";
+            }
+            else
+            {
+                db.Users.Remove(staff);
+                db.SaveChanges();
+                TempData["Message"] = "Staff successfully removed.";
+            }
+
+            return RedirectToAction("ManageStaff");
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)

@@ -57,6 +57,7 @@
                             @Html.CheckBoxFor(m => m.RememberMe, new { @class = "form-check-input" })
                             @Html.LabelFor(m => m.RememberMe, new { @class = "form-check-label text-muted", style = "font-size: 0.85rem;" })
                         </div>
+                        <a href="@Url.Action("ForgotPassword", "Account")" class="text-warning text-decoration-none" style="font-size: 0.85rem;">Forgot Password?</a>
                     </div>
 
                     <button type="submit" class="btn btn-book-now w-100 py-2 mb-3 fs-6">
